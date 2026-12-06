@@ -5,6 +5,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 )
 
@@ -37,10 +38,11 @@ func main() {
 func Part1(input *bufio.Scanner) int {
 	var sum int
 
-	var line string
+	var b strings.Builder
 	for input.Scan() {
-		line += input.Text()
+		b.WriteString(input.Text())
 	}
+	_ = b.String()
 
 	return sum
 }
@@ -48,10 +50,11 @@ func Part1(input *bufio.Scanner) int {
 func Part2(input *bufio.Scanner) int {
 	var sum int
 
-	var line string
+	var b strings.Builder
 	for input.Scan() {
-		line += input.Text()
+		b.WriteString(input.Text())
 	}
+	_ = b.String()
 
 	return sum
 }

@@ -53,6 +53,14 @@ func TestNext(t *testing.T) {
 	assert.Equal(t, next('r', "yr"), "rry")
 	assert.Equal(t, next('r', "yb"), "rby")
 	assert.Equal(t, next('r', "ybryb"), "rrbbyy")
+	assert.Equal(t, next('o', "b"), "ob")
+	assert.Equal(t, next('o', "bv"), "ovb")
+}
+
+func TestNextUnmatchedFallback(t *testing.T) {
+	assert.Equal(t, next('r', "x"), "rx")
+	assert.Equal(t, next('v', "xz"), "vxz")
+	assert.Equal(t, next('x', "y"), "xy")
 }
 
 func TestPart2Example(t *testing.T) {

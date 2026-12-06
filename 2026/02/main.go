@@ -38,10 +38,11 @@ func main() {
 const pattern = "roygbv"
 
 func Part1(input *bufio.Scanner) int {
-	var line string
+	var b strings.Builder
 	for input.Scan() {
-		line += input.Text()
+		b.WriteString(input.Text())
 	}
+	line := b.String()
 
 	var dist int
 	for _, head := range line {
@@ -51,57 +52,93 @@ func Part1(input *bufio.Scanner) int {
 	return dist
 }
 
-func walk(start int, target rune) (delta int) {
-	var j int = 0
-	for i := start + 1; i < len(pattern); i++ {
-		p := rune(pattern[i])
-		if target == p {
-			return (i - start)
-		}
-		j++
+func walk(start int, target rune) int {
+	ti := strings.IndexByte(pattern, byte(target))
+	d := (ti - start + len(pattern)) % len(pattern)
+	if d == 0 {
+		d = len(pattern)
 	}
-	return j + walk(-1, target)
+	return d
 }
 
 func circular(i, d int) int {
-	if i-d < 0 {
-		return len(pattern) - i - d
-	}
-	return i - d
+	return ((i-d)%len(pattern) + len(pattern)) % len(pattern)
 }
 
 func next(head rune, tail string) string {
-	f := string(head)
+	seq, _ := nextSeq(nil, head, tail)
+	return string(seq)
+}
+
+// nextSeq appends the sequence produced by next's ordering to dst and returns
+// it together with the walking distance over that sequence.
+func nextSeq(dst []byte, head rune, tail string) ([]byte, int) {
 	if len(tail) == 0 {
-		return f
+		return append(dst, byte(head)), walk(0, head)
 	}
 
-	for d := 0; d < len(pattern); d++ {
-		fi := strings.Index(pattern, f)
-		k := pattern[circular(fi, d)]
-		for i := range tail {
-			if tail[i] == k {
-				n := string(tail[0:i] + tail[i+1:])
-				return f + next(rune(tail[i]), n)
-			}
+	t := []byte(tail)
+	n := len(t)
+	var pos [len(pattern)]int
+	for i := range pos {
+		pos[i] = n
+	}
+	for i := n - 1; i >= 0; i-- {
+		if pi := strings.IndexByte(pattern, t[i]); pi >= 0 {
+			pos[pi] = i
 		}
 	}
 
-	return f + next(rune(tail[0]), tail[1:])
+	advance := func(ci int) {
+		p := pos[ci] + 1
+		for p < n && t[p] != pattern[ci] {
+			p++
+		}
+		pos[ci] = p
+	}
+
+	var dist int
+	d := 0
+	hb := byte(head)
+	front := 0
+	for {
+		delta := walk(d, rune(hb))
+		dist += delta
+		d = (d + delta) % len(pattern)
+		dst = append(dst, hb)
+		for front < n && t[front] == 0 {
+			front++
+		}
+		if front == n {
+			return dst, dist
+		}
+
+		fi := strings.IndexByte(pattern, hb)
+		matched := false
+		for d2 := 0; d2 < len(pattern); d2++ {
+			ci := circular(fi, d2)
+			if p := pos[ci]; p < n {
+				hb = t[p]
+				t[p] = 0
+				advance(ci)
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			hb = t[front]
+			t[front] = 0
+		}
+	}
 }
 
 func Part2(input *bufio.Scanner) int {
-	var line string
+	var b strings.Builder
 	for input.Scan() {
-		line += input.Text()
+		b.WriteString(input.Text())
 	}
+	line := b.String()
 
-	new := next(rune(line[0]), line[1:])
-
-	var dist int
-	for _, head := range new {
-		dist += walk(dist%len(pattern), rune(head))
-	}
-
+	_, dist := nextSeq(nil, rune(line[0]), line[1:])
 	return dist
 }
